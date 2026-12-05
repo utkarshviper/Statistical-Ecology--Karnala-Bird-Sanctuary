@@ -266,20 +266,7 @@ function mkChart(id, cfg) {
   charts[id] = new Chart(document.getElementById(id), cfg);
 }
 
-function renderKPIs() {
-  const labels = I18N[lang].kpis;
-  const items = [
-    [P.quadrats, labels[0], ''],
-    [P.n, labels[1], 'accent'],
-    [P.s, labels[2], ''],
-    [P.den, labels[3], 'blue'],
-    [`${P.shannon} · ${P.simpson}`, labels[4], 'accent'],
-    [`${P.T}°C · ${P.W}°C`, labels[5], 'crimson']
-  ];
-  document.getElementById('kpiGrid').innerHTML = items.map(it =>
-    `<div class="kpi-card ${it[2]}"><div class="kpi-val">${it[0]}</div><div class="kpi-label">${it[1]}</div></div>`
-  ).join('');
-}
+function renderKPIs() {}
 
 function renderOverview() {
   const dict = I18N[lang];
@@ -324,18 +311,6 @@ function renderOverview() {
       <div class="mini-stat"><b>${v.sf} °C</b><span>${lang==='mr'?'भूपृष्ठ':'Surface'}</span></div>
     </div>
   `;
-
-  document.getElementById('groupSummaryCards').innerHTML = [1,2,3,4].map(g => {
-    const gq = Q.filter(x => x.Group === g);
-    const gt = T.filter(x => x.Group === g);
-    const den = (gq.reduce((a,b)=>a+b.den,0)/gq.length).toFixed(0);
-    const sh = (gq.reduce((a,b)=>a+b.shannon,0)/gq.length).toFixed(2);
-    const air = (gq.reduce((a,b)=>a+b.T,0)/gq.length).toFixed(1);
-    return `<div class="card" style="border-top:4px solid ${GC[g]};margin-bottom:0">
-      <h3 style="margin-bottom:6px">Group ${g} (${gq.length} Q · ${gt.length} ${lang==='mr'?'वृक्ष':'trees'})</h3>
-      <div style="font-size:13px;color:var(--muted)">Den: <b>${den}/ha</b> · H': <b>${sh}</b> · Air: <b>${air}°C</b></div>
-    </div>`;
-  }).join('');
 }
 
 window.filterGroup = g => { selectedGroup = g; selectedQ = null; renderOverview(); };
