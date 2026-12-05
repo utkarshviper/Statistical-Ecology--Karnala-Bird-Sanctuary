@@ -58,8 +58,29 @@
         <a class="btn btn-laterite" href="#atlas" data-i18n="ctaExplore">Explore the atlas</a>
       </div>
       <figure class="landing-photo">
-        <img src="assets/hero_karnala.jpg" alt="Field survey group at Karnala Bird Sanctuary" />
-        <figcaption>FIELD SURVEY / KARNALA BIRD SANCTUARY</figcaption>
+        <div class="photo-frame">
+          <img src="assets/hero_karnala.jpg" alt="Field survey group at Karnala Bird Sanctuary" />
+          <svg class="photo-grid" viewBox="0 0 600 414" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="120" y1="0" x2="120" y2="414"/><line x1="240" y1="0" x2="240" y2="414"/>
+            <line x1="360" y1="0" x2="360" y2="414"/><line x1="480" y1="0" x2="480" y2="414"/>
+            <line x1="0" y1="83" x2="600" y2="83"/><line x1="0" y1="166" x2="600" y2="166"/>
+            <line x1="0" y1="249" x2="600" y2="249"/><line x1="0" y1="332" x2="600" y2="332"/>
+          </svg>
+          <div class="photo-coordinates" aria-label="Survey reference coordinates: 18.8925 degrees north, 73.1152 degrees east">
+            <span>WGS 84 / SURVEY REFERENCE</span>
+            <strong>18.8925° N<br>73.1152° E</strong>
+          </div>
+          <div class="photo-north" aria-label="North arrow">
+            <span>N</span>
+            <svg viewBox="0 0 30 44" aria-hidden="true"><path d="M15 2L3 32l12-7 12 7L15 2Z"/><path d="M15 2v40"/></svg>
+          </div>
+          <div class="photo-scale" aria-label="Survey scale: 24 quadrats covering 0.24 hectares">
+            <span>SURVEY SCALE / 0.24 HA</span>
+            <div class="scale-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="scale-labels" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 PLOTS</span></div>
+          </div>
+        </div>
+        <figcaption>FIELD SURVEY / KARNALA BIRD SANCTUARY <span>PHOTO GRID IS A VISUAL REFERENCE</span></figcaption>
       </figure>
     </div>
     <!-- Layered Karnala landscape; individual groups are animated with GSAP. -->
