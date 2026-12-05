@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karnala Bird Sanctuary | Ecological &amp; Microclimatic Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="warli-strip" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌿</div>
+        <div>
+          <div class="brand-title" data-i18n="brandTitle">Karnala Bird Sanctuary</div>
+          <div class="brand-sub" data-i18n="brandSub">Raigad, Maharashtra · Sahyadri Ecological Atlas</div>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <div class="lang-switch" role="group" aria-label="Language Switch">
+          <button class="lang-btn active" id="btnEn" onclick="setLang('en')">English</button>
+          <button class="lang-btn" id="btnMr" onclick="setLang('mr')">मराठी</button>
+        </div>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+        <a class="btn" href="downloads/Karnala_Consolidated_Clean.xlsx" download data-i18n="dlExcel">📊 Excel Data</a>
+        <a class="btn btn-primary" href="downloads/Karnala_Consolidated_Charts_With_Appendix.docx" download data-i18n="dlDocx">📄 Word Report</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-banner">
+      <div class="hero-badge" data-i18n="heroBadge">📍 Panvel, Raigad District, Maharashtra · Western Ghats Foothills (12.11 km²)</div>
+      <h1 data-i18n="heroTitle">Vegetation Structure, Tree Diversity &amp; Microclimate of Karnala Bird Sanctuary</h1>
+      <p data-i18n="heroDesc">Consolidated quadrat-based ecological assessment across Groups 1–4 (24 quadrats, 0.24 ha, 258 trees, 36 species) conducted by BS in Analytics &amp; Sustainability Studies (2024–28), Tata Institute of Social Sciences (TISS), Mumbai.</p>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview" data-i18n="tabOverview">🗺️ GIS Map &amp; Overview</button>
+      <button class="tab-btn" data-tab="structure" data-i18n="tabStructure">🌳 Stand Structure</button>
+      <button class="tab-btn" data-tab="ivi" data-i18n="tabIvi">🌿 Phytosociology &amp; IVI</button>
+      <button class="tab-btn" data-tab="climate" data-i18n="tabClimate">🌡️ Microclimate &amp; Correlations</button>
+      <button class="tab-btn" data-tab="inventory" data-i18n="tabInventory">📋 Tree Inventory (258)</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW & GIS -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="mapHeading">Consolidated Quadrat Spatial Distribution (All 24 Quadrats)</h2>
+          <p class="card-sub" data-i18n="mapSub">Switch between Satellite Imagery, Topographic Terrain, and Street layers. Click any quadrat pin to inspect local stand structure and microclimate.</p>
+          <div id="map"></div>
+          <div class="chips" id="groupFilterChips"></div>
+          <div class="chips" id="quadratChips"></div>
+        </div>
+        <div class="card" id="inspectorCard"></div>
+      </div>
+
+      <div class="grid-4" id="groupSummaryCards"></div>
+    </section>
+
+    <!-- TAB 2: STAND STRUCTURE -->
+    <section class="tab-panel" id="tab-structure">
+      <div class="card">
+        <h2 data-i18n="compareHeading">Quadrat-Wise Comparison Across All 24 Plots</h2>
+        <p class="card-sub" data-i18n="compareSub">Select any vegetation, diversity, or microclimatic variable to compare across Groups 1–4.</p>
+        <div class="toolbar">
+          <label for="metricSelect" style="font-weight:600" data-i18n="compareLabel">Compare by:</label>
+          <select id="metricSelect"></select>
+        </div>
+        <div class="chart-box"><canvas id="chartMetric"></canvas></div>
+        <div class="callout" id="metricNote"></div>
+      </div>
+
+      <div class="grid-equal">
+        <div class="card">
+          <h2 data-i18n="dbhHeading">DBH Class Distribution (cm)</h2>
+          <p class="card-sub" data-i18n="dbhSub">Diameter distribution across all 258 enumerated trees.</p>
+          <div class="chart-box"><canvas id="chartDBH"></canvas></div>
+          <div class="callout" id="dbhNote"></div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="heightHeading">Tree Height Stratification (m)</h2>
+          <p class="card-sub" data-i18n="heightSub">Vertical canopy profile across the sanctuary.</p>
+          <div class="chart-box"><canvas id="chartHeight"></canvas></div>
+          <div class="callout" id="heightNote"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PHYTOSOCIOLOGY & IVI -->
+    <section class="tab-panel" id="tab-ivi">
+      <div class="grid-equal">
+        <div class="card">
+          <h2 data-i18n="iviHeading">Top 15 Species by Sanctuary-Level IVI</h2>
+          <p class="card-sub" data-i18n="iviSub">Stacked Importance Value Index (Relative Density + Relative Frequency + Relative Dominance).</p>
+          <div class="chart-box tall"><canvas id="chartIVI"></canvas></div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="countHeading">Top 15 Species by Stem Abundance (N)</h2>
+          <p class="card-sub" data-i18n="countSub">Pooled individual counts across all 24 quadrats.</p>
+          <div class="chart-box tall"><canvas id="chartCount"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="iviTableHeading">Consolidated Sanctuary-Level Phytosociological Table (36 Species)</h2>
+        <div class="callout" id="iviNote" style="margin-bottom:16px"></div>
+        <div class="table-wrap">
+          <table id="speciesTable">
+            <thead>
+              <tr>
+                <th data-i18n="colSci">Scientific Name</th>
+                <th data-i18n="colLocal">Local / Marathi Name</th>
+                <th>N</th>
+                <th>Q</th>
+                <th>Den/ha</th>
+                <th>BA (m²)</th>
+                <th>RD %</th>
+                <th>RF %</th>
+                <th>RDo %</th>
+                <th>IVI</th>
+                <th>A/F</th>
+                <th data-i18n="colPat">Pattern</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MICROCLIMATE & CORRELATIONS -->
+    <section class="tab-panel" id="tab-climate">
+      <div class="card">
+        <h2 data-i18n="climateHeading">Quadrat-Wise Air Temp, WBGT &amp; FLIR Surface Temperature</h2>
+        <p class="card-sub" data-i18n="climateSub">Microclimatic thermal profile across Groups 1–4.</p>
+        <div class="chart-box"><canvas id="chartClimate"></canvas></div>
+        <div class="callout" id="climateNote"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="corrHeading">Vegetation–Microclimate Relationship Explorer</h2>
+          <div class="toolbar">
+            <label for="corrSelect" style="font-weight:600" data-i18n="corrLabel">Relationship:</label>
+            <select id="corrSelect"></select>
+          </div>
+          <div class="chart-box"><canvas id="chartCorr"></canvas></div>
+          <div class="callout" id="corrNote"></div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="corrTableHeading">Pearson (r) &amp; Spearman (ρ) Summary</h2>
+          <p class="card-sub" data-i18n="corrTableSub">Quantitative correlation matrix across all n = 24 quadrats.</p>
+          <div class="table-wrap">
+            <table id="corrTable">
+              <thead>
+                <tr>
+                  <th data-i18n="colVeg">Vegetation</th>
+                  <th data-i18n="colClim">Microclimate</th>
+                  <th>r</th>
+                  <th>p</th>
+                  <th>ρ</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TREE INVENTORY -->
+    <section class="tab-panel" id="tab-inventory">
+      <div class="card">
+        <h2 data-i18n="invHeading">Consolidated Tree Inventory (258 Individual Trees)</h2>
+        <p class="card-sub" data-i18n="invSub">Search by scientific name, local Marathi name, or quadrat ID (e.g. G1-Q3, Tectona, Saag).</p>
+        <div class="toolbar">
+          <input type="text" id="treeSearch" placeholder="Search species, local name, quadrat..." />
+          <select id="treeGroupFilter">
+            <option value="0">All Groups (1–4)</option>
+            <option value="1">Group 1 (68 trees)</option>
+            <option value="2">Group 2 (62 trees)</option>
+            <option value="3">Group 3 (55 trees)</option>
+            <option value="4">Group 4 (73 trees)</option>
+          </select>
+          <button class="btn btn-primary" onclick="exportFilteredCSV()" data-i18n="exportCsv">⬇️ Export Filtered CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table id="treeTable">
+            <thead>
+              <tr>
+                <th>QID</th>
+                <th>Group</th>
+                <th data-i18n="colSci">Scientific Name</th>
+                <th data-i18n="colLocal">Local / Marathi Name</th>
+                <th>Girth (cm)</th>
+                <th>DBH (cm)</th>
+                <th>Height (m)</th>
+                <th>Basal Area (m²)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="warli-strip" aria-hidden="true"></div>
+  <footer>
+    <p data-i18n="footerText">Karnala Bird Sanctuary Consolidated Ecological Atlas · BS in Analytics &amp; Sustainability Studies (2024–28), TISS Mumbai · Raigad, Maharashtra</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
