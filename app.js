@@ -40,8 +40,14 @@ const I18N = {
   en: {
     brandTitle: 'Karnala Bird Sanctuary',
     brandSub: 'Raigad, Maharashtra · Sahyadri Ecological Atlas',
-    dlExcel: '📊 Excel Data',
-    dlDocx: '📄 Word Report',
+    dlRaw: '📊 Raw Dataset (.xlsx)',
+    dlReportSoon: '📄 Report (Coming Soon)',
+    tabRaw: '📂 Raw Dataset Viewer',
+    rawHeading: 'Raw Combined Dataset Viewer & CSV Converter',
+    rawSub: 'Inspect every sheet of the original Karnala_Combined_Data.xlsx directly in your browser, convert any sheet to CSV, or download the raw Excel workbook.',
+    rawSheetLabel: 'Sheet:',
+    convertCsv: '🔄 Convert Sheet to CSV',
+    dlRawBtn: '⬇️ Download Raw .xlsx',
     heroBadge: '📍 Panvel, Raigad District, Maharashtra · Western Ghats Foothills (12.11 km²)',
     heroTitle: 'Vegetation Structure, Tree Diversity & Microclimate of Karnala Bird Sanctuary',
     heroDesc: 'Consolidated quadrat-based ecological assessment across Groups 1–4 (24 quadrats, 0.24 ha, 258 trees, 36 species) conducted by BS in Analytics & Sustainability Studies (2024–28), Tata Institute of Social Sciences (TISS), Mumbai.',
@@ -101,8 +107,14 @@ const I18N = {
   mr: {
     brandTitle: 'कर्नाळा पक्षी अभयारण्य',
     brandSub: 'रायगड, महाराष्ट्र · सह्याद्री पर्यावरणीय ॲटलस',
-    dlExcel: '📊 एक्सेल डेटा',
-    dlDocx: '📄 वर्ड अहवाल',
+    dlRaw: '📊 मूळ डेटा (.xlsx)',
+    dlReportSoon: '📄 अहवाल (लवकरच)',
+    tabRaw: '📂 मूळ डेटा पहा',
+    rawHeading: 'मूळ एकत्रित डेटा संच (Excel Viewer आणि CSV रूपांतरण)',
+    rawSub: 'मूळ Karnala_Combined_Data.xlsx मधील सर्व शीट्स थेट ब्राउझरमध्ये पहा, कोणत्याही शीटचे CSV मध्ये रूपांतर करा किंवा मूळ Excel फाईल डाउनलोड करा.',
+    rawSheetLabel: 'शीट निवडा:',
+    convertCsv: '🔄 CSV मध्ये रूपांतरित करा',
+    dlRawBtn: '⬇️ मूळ .xlsx डाउनलोड करा',
     heroBadge: '📍 पनवेल, जिल्हा रायगड, महाराष्ट्र · पश्चिम घाट पायथा (१२.११ चौ. किमी)',
     heroTitle: 'कर्नाळा पक्षी अभयारण्याची वनस्पती रचना, वृक्ष विविधता आणि सूक्ष्महवामान मूल्यांकन',
     heroDesc: 'टाटा सामाजिक विज्ञान संस्था (TISS), मुंबई येथील बी.एस. (Analytics & Sustainability Studies, 2024–28) गट १ ते ४ मधील २४ चौरस (०.२४ हेक्टर), २५८ वृक्ष आणि ३६ प्रजातींचे एकत्रित पर्यावरणीय सर्वेक्षण.',
@@ -454,6 +466,71 @@ window.exportFilteredCSV = () => {
 
 document.getElementById('treeSearch').oninput = renderInventory;
 document.getElementById('treeGroupFilter').onchange = renderInventory;
+
+// --- RAW EXCEL VIEWER & CSV CONVERTER (SheetJS) ---
+let rawWorkbook = null;
+let rawCurrentRows = [];
+
+async function loadRawWorkbook() {
+  const statusEl = document.getElementById('rawStatus');
+  if (rawWorkbook) return;
+  statusEl.textContent = lang === 'mr' ? 'मूळ एक्सेल फाईल लोड होत आहे...' : 'Loading Karnala_Combined_Data.xlsx...';
+  try {
+    const resp = await fetch('downloads/Karnala_Combined_Data.xlsx');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const buf = await resp.arrayBuffer();
+    rawWorkbook = XLSX.read(buf, { type: 'array' });
+    const sel = document.getElementById('rawSheetSelect');
+    sel.innerHTML = rawWorkbook.SheetNames.map(n => `<option value="${n}">${n}</option>`).join('');
+    sel.onchange = () => renderRawSheet(sel.value);
+    document.getElementById('rawSearch').oninput = () => renderRawTable();
+    renderRawSheet(rawWorkbook.SheetNames[0]);
+  } catch (err) {
+    statusEl.textContent = 'Could not preview Excel inline (note: live preview works on GitHub Pages / HTTP). You can still download the raw .xlsx directly.';
+  }
+}
+
+function renderRawSheet(sheetName) {
+  if (!rawWorkbook) return;
+  const ws = rawWorkbook.Sheets[sheetName];
+  const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  // Trim trailing completely empty rows
+  rawCurrentRows = aoa.filter(r => r.some(cell => String(cell).trim() !== ''));
+  renderRawTable();
+}
+
+function renderRawTable() {
+  const tbl = document.getElementById('rawTable');
+  const statusEl = document.getElementById('rawStatus');
+  if (!rawCurrentRows.length) {
+    tbl.querySelector('thead').innerHTML = '';
+    tbl.querySelector('tbody').innerHTML = '';
+    statusEl.textContent = 'Empty sheet.';
+    return;
+  }
+  const q = document.getElementById('rawSearch').value.toLowerCase();
+  const header = rawCurrentRows[0];
+  const body = rawCurrentRows.slice(1).filter(r => !q || r.some(c => String(c).toLowerCase().includes(q)));
+  const maxCols = Math.max(header.length, ...body.slice(0, 50).map(r => r.length));
+  tbl.querySelector('thead').innerHTML = '<tr>' + Array.from({length: maxCols}, (_, i) => `<th>${header[i] ?? ''}</th>`).join('') + '</tr>';
+  const displayRows = body.slice(0, 300);
+  tbl.querySelector('tbody').innerHTML = displayRows.map(r =>
+    '<tr>' + Array.from({length: maxCols}, (_, i) => `<td>${r[i] ?? ''}</td>`).join('') + '</tr>'
+  ).join('');
+  statusEl.textContent = `Showing ${displayRows.length} of ${body.length} rows (${maxCols} columns) in sheet "${document.getElementById('rawSheetSelect').value}".`;
+}
+
+window.downloadActiveSheetCSV = () => {
+  if (!rawWorkbook) return;
+  const name = document.getElementById('rawSheetSelect').value;
+  const csv = XLSX.utils.sheet_to_csv(rawWorkbook.Sheets[name]);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `Karnala_${name}.csv`;
+  a.click();
+};
+
+document.querySelector('[data-tab="rawdata"]').addEventListener('click', loadRawWorkbook);
 
 function renderAll() {
   renderKPIs();

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -31,8 +32,8 @@
           <button class="lang-btn" id="btnMr" onclick="setLang('mr')">मराठी</button>
         </div>
         <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
-        <a class="btn" href="downloads/Karnala_Consolidated_Clean.xlsx" download data-i18n="dlExcel">📊 Excel Data</a>
-        <a class="btn btn-primary" href="downloads/Karnala_Consolidated_Charts_With_Appendix.docx" download data-i18n="dlDocx">📄 Word Report</a>
+        <a class="btn btn-primary" href="downloads/Karnala_Combined_Data.xlsx" download data-i18n="dlRaw">📊 Raw Dataset (.xlsx)</a>
+        <button class="btn" disabled style="opacity:0.55;cursor:not-allowed" title="Final consolidated report will be uploaded soon" data-i18n="dlReportSoon">📄 Report (Coming Soon)</button>
       </div>
     </div>
   </header>
@@ -52,6 +53,7 @@
       <button class="tab-btn" data-tab="ivi" data-i18n="tabIvi">🌿 Phytosociology &amp; IVI</button>
       <button class="tab-btn" data-tab="climate" data-i18n="tabClimate">🌡️ Microclimate &amp; Correlations</button>
       <button class="tab-btn" data-tab="inventory" data-i18n="tabInventory">📋 Tree Inventory (258)</button>
+      <button class="tab-btn" data-tab="rawdata" data-i18n="tabRaw">📂 Raw Dataset Viewer</button>
     </nav>
 
     <!-- TAB 1: OVERVIEW & GIS -->
@@ -214,6 +216,25 @@
             </thead>
             <tbody></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: RAW DATASET VIEWER & CSV CONVERTER -->
+    <section class="tab-panel" id="tab-rawdata">
+      <div class="card">
+        <h2 data-i18n="rawHeading">Raw Combined Dataset Viewer &amp; CSV Converter</h2>
+        <p class="card-sub" data-i18n="rawSub">Inspect every sheet of the original Karnala_Combined_Data.xlsx directly in your browser, convert any sheet to CSV, or download the raw Excel workbook.</p>
+        <div class="toolbar">
+          <label for="rawSheetSelect" style="font-weight:600" data-i18n="rawSheetLabel">Sheet:</label>
+          <select id="rawSheetSelect"></select>
+          <input type="text" id="rawSearch" placeholder="Filter rows in current sheet..." />
+          <button class="btn" onclick="downloadActiveSheetCSV()" data-i18n="convertCsv">🔄 Convert Sheet to CSV</button>
+          <a class="btn btn-primary" href="downloads/Karnala_Combined_Data.xlsx" download data-i18n="dlRawBtn">⬇️ Download Raw .xlsx</a>
+        </div>
+        <div id="rawStatus" style="font-size:13px;color:var(--muted);margin-bottom:10px"></div>
+        <div class="table-wrap">
+          <table id="rawTable"><thead></thead><tbody></tbody></table>
         </div>
       </div>
     </section>
