@@ -48,9 +48,17 @@ const I18N = {
     rawSheetLabel: 'Sheet:',
     convertCsv: '🔄 Convert Sheet to CSV',
     dlRawBtn: '⬇️ Download Raw .xlsx',
-    heroBadge: '📍 Panvel, Raigad District, Maharashtra · Western Ghats Foothills (12.11 km²)',
-    heroTitle: 'Vegetation Structure, Tree Diversity & Microclimate of Karnala Bird Sanctuary',
-    heroDesc: 'Consolidated quadrat-based ecological assessment across Groups 1–4 (24 quadrats, 0.24 ha, 258 trees, 36 species) conducted by BS in Analytics & Sustainability Studies (2024–28), Tata Institute of Social Sciences (TISS), Mumbai.',
+    heroBadge: '📍 Panvel, Raigad District, Maharashtra · Sahyadri Western Ghats (12.11 km²)',
+    heroTitle: 'Karnala Bird Sanctuary: Sahyadri Forest & Microclimate Atlas',
+    heroDesc: "At the foothills of the historic Karnala Fort (Pandu's Tower) in Raigad's Konkan belt, this consolidated field study synthesizes 24 quadrats (0.24 ha), 258 trees, and 36 native Western Ghats species surveyed by BS in Analytics & Sustainability Studies (2024–28), TISS Mumbai.",
+    ctaExplore: 'Explore Interactive Atlas ↓',
+    ctaRaw: '📂 Inspect Raw Dataset',
+    h1Title: '🏯 Karnala Fort & Raigad Heritage',
+    h1Desc: "Crowned by the iconic 125-ft basalt monolith Pandu's Tower (पांडूचा बुरूज), Karnala guarded the historic Konkan–Bor Pass trade route under Chhatrapati Shivaji Maharaj and forms Maharashtra's first bird sanctuary (1968).",
+    h2Title: '🌿 Western Ghats Moist Deciduous Flora',
+    h2Desc: 'Dominated by Saag (साग), veteran Amba (आंबा), Ain (ऐन), Humb (हुंब), Dhaman (धामण), and Kadam (कदंब), this Sahyadri foothill canopy shelters 150+ resident and migratory bird species.',
+    h3Title: '🧭 24-Quadrat Field Protocol (Groups 1–4)',
+    h3Desc: 'Combines standardized WGS84 GPS quadrat mapping, DBH and height enumeration, sanctuary-level IVI phytosociology, WBGT heat-stress monitoring, and FLIR thermal imagery.',
     tabOverview: '🗺️ GIS Map & Overview',
     tabStructure: '🌳 Stand Structure',
     tabIvi: '🌿 Phytosociology & IVI',
@@ -115,9 +123,17 @@ const I18N = {
     rawSheetLabel: 'शीट निवडा:',
     convertCsv: '🔄 CSV मध्ये रूपांतरित करा',
     dlRawBtn: '⬇️ मूळ .xlsx डाउनलोड करा',
-    heroBadge: '📍 पनवेल, जिल्हा रायगड, महाराष्ट्र · पश्चिम घाट पायथा (१२.११ चौ. किमी)',
-    heroTitle: 'कर्नाळा पक्षी अभयारण्याची वनस्पती रचना, वृक्ष विविधता आणि सूक्ष्महवामान मूल्यांकन',
-    heroDesc: 'टाटा सामाजिक विज्ञान संस्था (TISS), मुंबई येथील बी.एस. (Analytics & Sustainability Studies, 2024–28) गट १ ते ४ मधील २४ चौरस (०.२४ हेक्टर), २५८ वृक्ष आणि ३६ प्रजातींचे एकत्रित पर्यावरणीय सर्वेक्षण.',
+    heroBadge: '📍 पनवेल, जिल्हा रायगड, महाराष्ट्र · सह्याद्री पश्चिम घाट (१२.११ चौ. किमी)',
+    heroTitle: 'कर्नाळा पक्षी अभयारण्य: सह्याद्री वन आणि सूक्ष्महवामान ॲटलस',
+    heroDesc: 'रायगड जिल्ह्यातील ऐतिहासिक कर्नाळा किल्ल्याच्या (पांडूचा बुरूज) पायथ्याशी वसलेल्या कोकण पट्ट्यातील २४ चौरस (०.२४ हेक्टर), २५८ वृक्ष आणि ३६ पश्चिम घाट प्रजातींचे टाटा सामाजिक विज्ञान संस्था (TISS), मुंबई यांनी केलेले एकत्रित पर्यावरणीय सर्वेक्षण.',
+    ctaExplore: 'पर्यावरणीय ॲटलस पहा ↓',
+    ctaRaw: '📂 मूळ डेटा संच पहा',
+    h1Title: '🏯 कर्नाळा किल्ला आणि रायगडचा वारसा',
+    h1Desc: '१२५ फूट उंच पांडूचा बुरूज (बेसॉल्ट सुळका) असलेला कर्नाळा किल्ला छत्रपती शिवाजी महाराजांच्या काळात कोकण–बोरघाट मार्गाचे रक्षण करत होता; १९६८ मध्ये हे महाराष्ट्राचे पहिले पक्षी अभयारण्य घोषित झाले.',
+    h2Title: '🌿 पश्चिम घाटातील पानझडी वनसंपदा',
+    h2Desc: 'साग, जुने आंबा वृक्ष, ऐन, हुंब, धामण आणि कदंब यांनी समृद्ध असलेले हे सह्याद्रीचे जंगल १५० हून अधिक स्थानिक व स्थलांतरित पक्ष्यांचे आश्रयस्थान आहे.',
+    h3Title: '🧭 २४-चौरस क्षेत्रीय सर्वेक्षण (गट १ ते ४)',
+    h3Desc: 'WGS84 GPS नकाशा, वृक्षांचा व्यास (DBH) व उंची मोजमाप, IVI वनस्पती समाजशास्त्र, WBGT उष्णता निर्देशांक आणि FLIR थर्मल इमेजरी यांचा एकत्रित अभ्यास.',
     tabOverview: '🗺️ नकाशा आणि आढावा',
     tabStructure: '🌳 वृक्ष रचना',
     tabIvi: '🌿 वनस्पती समाजशास्त्र (IVI)',
@@ -185,12 +201,13 @@ const METRICS = [
   ['sf', 'Surface Temp (°C)', 'भूपृष्ठ तापमान (°C)']
 ];
 
-// Initialize Leaflet Map with 3 Tile Layers
+// Initialize Leaflet Map with 100% Open-Source / Zero-API-Key Tile Layers
 const map = L.map('map').setView([18.8925, 73.1152], 15);
-const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri World Imagery' }).addTo(map);
-const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { attribution: '© OpenTopoMap' });
-const streetLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '© CartoDB Voyager' });
-L.control.layers({ '🛰️ Satellite': satLayer, '⛰️ Sahyadri Topo': topoLayer, '🗺️ Street': streetLayer }).addTo(map);
+const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri World Imagery', maxZoom: 19 }).addTo(map);
+const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { attribution: '© OpenTopoMap (CC-BY-SA)', maxZoom: 17 });
+const osmDeLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors', maxZoom: 18 });
+const esriTopo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri World Topo', maxZoom: 19 });
+L.control.layers({ '🛰️ Satellite Imagery': satLayer, '⛰️ OpenTopoMap (Sahyadri)': topoLayer, '🗺️ OpenStreetMap (OSM)': osmDeLayer, '🌿 Esri Topographic': esriTopo }).addTo(map);
 
 const markers = {};
 const bounds = [];
@@ -467,41 +484,32 @@ window.exportFilteredCSV = () => {
 document.getElementById('treeSearch').oninput = renderInventory;
 document.getElementById('treeGroupFilter').onchange = renderInventory;
 
-// --- RAW EXCEL VIEWER & CSV CONVERTER (SheetJS) ---
-let rawWorkbook = null;
+// --- INSTANT RAW EXCEL VIEWER & CSV CONVERTER (Zero-CORS, Pre-exported from Karnala_Combined_Data.xlsx) ---
+const RAW_SHEETS = window.KARNALA_RAW_SHEETS || {};
 let rawCurrentRows = [];
 
-async function loadRawWorkbook() {
-  const statusEl = document.getElementById('rawStatus');
-  if (rawWorkbook) return;
-  statusEl.textContent = lang === 'mr' ? 'मूळ एक्सेल फाईल लोड होत आहे...' : 'Loading Karnala_Combined_Data.xlsx...';
-  try {
-    const resp = await fetch('downloads/Karnala_Combined_Data.xlsx');
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const buf = await resp.arrayBuffer();
-    rawWorkbook = XLSX.read(buf, { type: 'array' });
-    const sel = document.getElementById('rawSheetSelect');
-    sel.innerHTML = rawWorkbook.SheetNames.map(n => `<option value="${n}">${n}</option>`).join('');
-    sel.onchange = () => renderRawSheet(sel.value);
-    document.getElementById('rawSearch').oninput = () => renderRawTable();
-    renderRawSheet(rawWorkbook.SheetNames[0]);
-  } catch (err) {
-    statusEl.textContent = 'Could not preview Excel inline (note: live preview works on GitHub Pages / HTTP). You can still download the raw .xlsx directly.';
+function initRawViewer() {
+  const names = Object.keys(RAW_SHEETS);
+  const sel = document.getElementById('rawSheetSelect');
+  if (!names.length) {
+    document.getElementById('rawStatus').textContent = 'No raw sheets loaded.';
+    return;
   }
+  sel.innerHTML = names.map(n => `<option value="${n}">${n} (${RAW_SHEETS[n].length} rows)</option>`).join('');
+  sel.onchange = () => renderRawSheet(sel.value);
+  document.getElementById('rawSearch').oninput = () => renderRawTable();
+  renderRawSheet(names[0]);
 }
 
 function renderRawSheet(sheetName) {
-  if (!rawWorkbook) return;
-  const ws = rawWorkbook.Sheets[sheetName];
-  const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-  // Trim trailing completely empty rows
-  rawCurrentRows = aoa.filter(r => r.some(cell => String(cell).trim() !== ''));
+  rawCurrentRows = RAW_SHEETS[sheetName] || [];
   renderRawTable();
 }
 
 function renderRawTable() {
   const tbl = document.getElementById('rawTable');
   const statusEl = document.getElementById('rawStatus');
+  const sheetName = document.getElementById('rawSheetSelect').value;
   if (!rawCurrentRows.length) {
     tbl.querySelector('thead').innerHTML = '';
     tbl.querySelector('tbody').innerHTML = '';
@@ -511,26 +519,30 @@ function renderRawTable() {
   const q = document.getElementById('rawSearch').value.toLowerCase();
   const header = rawCurrentRows[0];
   const body = rawCurrentRows.slice(1).filter(r => !q || r.some(c => String(c).toLowerCase().includes(q)));
-  const maxCols = Math.max(header.length, ...body.slice(0, 50).map(r => r.length));
+  const maxCols = Math.max(header.length, ...body.slice(0, 60).map(r => r.length));
   tbl.querySelector('thead').innerHTML = '<tr>' + Array.from({length: maxCols}, (_, i) => `<th>${header[i] ?? ''}</th>`).join('') + '</tr>';
-  const displayRows = body.slice(0, 300);
+  const displayRows = body.slice(0, 400);
   tbl.querySelector('tbody').innerHTML = displayRows.map(r =>
     '<tr>' + Array.from({length: maxCols}, (_, i) => `<td>${r[i] ?? ''}</td>`).join('') + '</tr>'
   ).join('');
-  statusEl.textContent = `Showing ${displayRows.length} of ${body.length} rows (${maxCols} columns) in sheet "${document.getElementById('rawSheetSelect').value}".`;
+  statusEl.textContent = `Showing ${displayRows.length} of ${body.length} rows (${maxCols} columns) in sheet "${sheetName}".`;
 }
 
 window.downloadActiveSheetCSV = () => {
-  if (!rawWorkbook) return;
   const name = document.getElementById('rawSheetSelect').value;
-  const csv = XLSX.utils.sheet_to_csv(rawWorkbook.Sheets[name]);
+  const rows = RAW_SHEETS[name] || [];
+  const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = `Karnala_${name}.csv`;
   a.click();
 };
 
-document.querySelector('[data-tab="rawdata"]').addEventListener('click', loadRawWorkbook);
+window.openRawTab = () => {
+  document.querySelector('[data-tab="rawdata"]').click();
+};
+
+initRawViewer();
 
 function renderAll() {
   renderKPIs();

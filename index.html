@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -38,13 +37,42 @@
     </div>
   </header>
 
-  <main class="container">
-    <section class="hero-banner">
-      <div class="hero-badge" data-i18n="heroBadge">📍 Panvel, Raigad District, Maharashtra · Western Ghats Foothills (12.11 km²)</div>
-      <h1 data-i18n="heroTitle">Vegetation Structure, Tree Diversity &amp; Microclimate of Karnala Bird Sanctuary</h1>
-      <p data-i18n="heroDesc">Consolidated quadrat-based ecological assessment across Groups 1–4 (24 quadrats, 0.24 ha, 258 trees, 36 species) conducted by BS in Analytics &amp; Sustainability Studies (2024–28), Tata Institute of Social Sciences (TISS), Mumbai.</p>
-    </section>
+  <!-- KONKAN & SAHYADRI EDITORIAL LANDING PAGE -->
+  <section class="landing-hero" id="landing">
+    <div class="landing-inner">
+      <div class="landing-eyebrow" data-i18n="heroBadge">📍 Panvel, Raigad District, Maharashtra · Sahyadri Western Ghats (12.11 km²)</div>
+      <h1 data-i18n="heroTitle">Karnala Bird Sanctuary: Sahyadri Forest &amp; Microclimate Atlas</h1>
+      <p class="landing-lead" data-i18n="heroDesc">At the foothills of the historic Karnala Fort (Pandu's Tower) in Raigad's Konkan belt, this consolidated field study synthesizes 24 quadrats (0.24 ha), 258 trees, and 36 native Western Ghats species surveyed by BS in Analytics &amp; Sustainability Studies (2024–28), TISS Mumbai.</p>
+      <div class="landing-cta">
+        <a class="btn btn-laterite" href="#atlas" data-i18n="ctaExplore">Explore Interactive Atlas ↓</a>
+        <a class="btn btn-ghost-light" href="#atlas" onclick="openRawTab()" data-i18n="ctaRaw">📂 Inspect Raw Dataset</a>
+      </div>
+    </div>
+    <!-- Custom Sahyadri Basalt Ridges & Karnala Fort (Pandu's Tower) Silhouette -->
+    <svg class="sahyadri-svg" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,155 L140,120 L290,140 L470,90 L610,125 L730,78 L758,76 L764,34 L778,24 L792,34 L798,76 L830,82 L980,125 L1180,95 L1330,130 L1440,110 L1440,200 L0,200 Z" fill="#132a1e" opacity="0.55"/>
+      <path d="M0,175 L190,142 L380,162 L560,126 L710,148 L756,112 L764,56 L778,48 L792,56 L798,114 L870,138 L1060,152 L1260,128 L1440,158 L1440,200 L0,200 Z" fill="#0f2017" opacity="0.82"/>
+      <path d="M0,188 Q360,168 720,186 T1440,182 L1440,200 L0,200 Z" fill="#faf8f3"/>
+    </svg>
+  </section>
 
+  <!-- KONKAN / RAIGAD HERITAGE STRIP -->
+  <section class="heritage-strip">
+    <div class="heritage-card">
+      <h3 data-i18n="h1Title">🏯 Karnala Fort &amp; Raigad Heritage</h3>
+      <p data-i18n="h1Desc">Crowned by the iconic 125-ft basalt monolith Pandu's Tower (पांडूचा बुरूज), Karnala guarded the historic Konkan–Bor Pass trade route under Chhatrapati Shivaji Maharaj and forms Maharashtra's first bird sanctuary (1968).</p>
+    </div>
+    <div class="heritage-card">
+      <h3 data-i18n="h2Title">🌿 Western Ghats Moist Deciduous Flora</h3>
+      <p data-i18n="h2Desc">Dominated by Saag (साग), veteran Amba (आंबा), Ain (ऐन), Humb (हुंब), Dhaman (धामण), and Kadam (कदंब), this Sahyadri foothill canopy shelters 150+ resident and migratory bird species.</p>
+    </div>
+    <div class="heritage-card">
+      <h3 data-i18n="h3Title">🧭 24-Quadrat Field Protocol (Groups 1–4)</h3>
+      <p data-i18n="h3Desc">Combines standardized WGS84 GPS quadrat mapping, DBH and height enumeration, sanctuary-level IVI phytosociology, WBGT heat-stress monitoring, and FLIR thermal imagery.</p>
+    </div>
+  </section>
+
+  <main class="container" id="atlas">
     <section class="kpi-grid" id="kpiGrid"></section>
 
     <nav class="tabs" role="tablist">
@@ -246,6 +274,7 @@
   </footer>
 
   <script src="data.js"></script>
+  <script src="raw_sheets.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
