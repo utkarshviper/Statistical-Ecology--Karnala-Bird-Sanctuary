@@ -44,8 +44,8 @@ const I18N = {
     contextHeading: 'Site context',
     dlRaw: 'Raw dataset (.xlsx)',
     dlReportSoon: 'Report (coming soon)',
-    tabRaw: 'Raw dataset viewer',
-    rawHeading: 'Raw Combined Dataset Viewer & CSV Converter',
+    tabRaw: 'Dataset viewer',
+    rawHeading: 'Dataset viewer',
     rawSub: 'Inspect every sheet of the original Karnala_Combined_Data.xlsx directly in your browser, convert any sheet to CSV, or download the raw Excel workbook.',
     rawSheetLabel: 'Sheet:',
     convertCsv: 'Convert sheet to CSV',
@@ -120,8 +120,8 @@ const I18N = {
     contextHeading: 'स्थळ संदर्भ',
     dlRaw: 'मूळ डेटा (.xlsx)',
     dlReportSoon: 'अहवाल (लवकरच)',
-    tabRaw: 'मूळ डेटा पहा',
-    rawHeading: 'मूळ एकत्रित डेटा संच (Excel Viewer आणि CSV रूपांतरण)',
+    tabRaw: 'डेटासेट पहा',
+    rawHeading: 'डेटासेट दर्शक',
     rawSub: 'मूळ Karnala_Combined_Data.xlsx मधील सर्व शीट्स थेट ब्राउझरमध्ये पहा, कोणत्याही शीटचे CSV मध्ये रूपांतर करा किंवा मूळ Excel फाईल डाउनलोड करा.',
     rawSheetLabel: 'शीट निवडा:',
     convertCsv: 'CSV मध्ये रूपांतरित करा',
@@ -310,6 +310,7 @@ function initMotion() {
     .from('.landing-hero h1', { y: 32, duration: .9 }, '-=.22')
     .from('.landing-lead', { y: 18, duration: .68 }, '-=.52')
     .from('.landing-cta', { y: 14, duration: .55 }, '-=.38')
+    .from('.landing-photo', { y: 26, scale: .97, duration: .8 }, '-=.7')
     .from('.sahyadri-svg', { y: 24, duration: .9 }, '-=.9')
     .from('.ridge-back', { y: 24, duration: 1 }, '-=.8')
     .from('.ridge-mid', { y: 26, duration: .9 }, '-=.8')
@@ -423,17 +424,6 @@ function renderOverview() {
     </div>
   `;
 
-  document.getElementById('groupSummaryCards').innerHTML = [1,2,3,4].map(g => {
-    const gq = Q.filter(x => x.Group === g);
-    const gt = T.filter(x => x.Group === g);
-    const den = (gq.reduce((a,b)=>a+b.den,0)/gq.length).toFixed(0);
-    const sh = (gq.reduce((a,b)=>a+b.shannon,0)/gq.length).toFixed(2);
-    const air = (gq.reduce((a,b)=>a+b.T,0)/gq.length).toFixed(1);
-    return `<div class="card group-card" style="border-top:4px solid ${GC[g]};margin-bottom:0">
-      <h3 style="margin-bottom:6px">Group ${g} (${gq.length} Q · ${gt.length} ${lang==='mr'?'वृक्ष':'trees'})</h3>
-      <div class="group-card-meta">${lang==='mr'?'घनता':'Density'}: <b>${den}/ha</b> · H': <b>${sh}</b> · ${lang==='mr'?'हवा':'Air'}: <b>${air}°C</b></div>
-    </div>`;
-  }).join('');
 }
 
 window.filterGroup = g => { selectedGroup = g; selectedQ = null; renderOverview(); };
@@ -600,7 +590,8 @@ function initRawViewer() {
 }
 
 function renderRawSheet(sheetName) {
-  rawCurrentRows = RAW_SHEETS[sheetName] || [];
+  const raw = RAW_SHEETS[sheetName] || [];
+  rawCurrentRows = raw.map(row => Array.isArray(row) ? row : (Array.isArray(row?.value) ? row.value : []));
   renderRawTable();
 }
 
@@ -628,7 +619,7 @@ function renderRawTable() {
 
 window.downloadActiveSheetCSV = () => {
   const name = document.getElementById('rawSheetSelect').value;
-  const rows = RAW_SHEETS[name] || [];
+  const rows = rawCurrentRows;
   const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
