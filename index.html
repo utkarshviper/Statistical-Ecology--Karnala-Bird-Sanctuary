@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js'); window.setTimeout(() => document.getElementById('loadingScreen')?.remove(), 3500);</script>
   <title>Karnala Bird Sanctuary | Ecological &amp; Microclimatic Atlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10,15 +11,26 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css" />
+  <script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js" defer></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="loading-screen" id="loadingScreen" role="status" aria-label="Loading Karnala atlas">
+    <div class="loading-inner">
+      <span class="loading-kicker">KARNALA / FIELD ATLAS</span>
+      <strong>Reading the forest.</strong>
+      <span class="loading-rule"><span class="loading-progress"></span></span>
+      <span class="loading-detail">24 QUADRATS &nbsp; / &nbsp; 258 TREES</span>
+    </div>
+  </div>
   <div class="warli-strip" aria-hidden="true"></div>
 
   <header class="navbar">
     <div class="nav-inner">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">🌿</div>
         <div>
           <div class="brand-title" data-i18n="brandTitle">Karnala Bird Sanctuary</div>
           <div class="brand-sub" data-i18n="brandSub">Raigad, Maharashtra · Sahyadri Ecological Atlas</div>
@@ -30,9 +42,8 @@
           <button class="lang-btn active" id="btnEn" onclick="setLang('en')">English</button>
           <button class="lang-btn" id="btnMr" onclick="setLang('mr')">मराठी</button>
         </div>
-        <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
-        <a class="btn btn-primary" href="downloads/Karnala_Combined_Data.xlsx" download data-i18n="dlRaw">📊 Raw Dataset (.xlsx)</a>
-        <button class="btn" disabled style="opacity:0.55;cursor:not-allowed" title="Final consolidated report will be uploaded soon" data-i18n="dlReportSoon">📄 Report (Coming Soon)</button>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()">Dark</button>
+        <a class="btn btn-primary" href="downloads/Karnala_Combined_Data.xlsx" download data-i18n="dlRaw">Raw dataset (.xlsx)</a>
       </div>
     </div>
   </header>
@@ -40,35 +51,62 @@
   <!-- KONKAN & SAHYADRI EDITORIAL LANDING PAGE -->
   <section class="landing-hero" id="landing">
     <div class="landing-inner">
-      <div class="landing-eyebrow" data-i18n="heroBadge">📍 Panvel, Raigad District, Maharashtra · Sahyadri Western Ghats (12.11 km²)</div>
-      <h1 data-i18n="heroTitle">Karnala Bird Sanctuary: Sahyadri Forest &amp; Microclimate Atlas</h1>
-      <p class="landing-lead" data-i18n="heroDesc">At the foothills of the historic Karnala Fort (Pandu's Tower) in Raigad's Konkan belt, this consolidated field study synthesizes 24 quadrats (0.24 ha), 258 trees, and 36 native Western Ghats species surveyed by BS in Analytics &amp; Sustainability Studies (2024–28), TISS Mumbai.</p>
+      <div class="landing-index" aria-hidden="true"><span>FIELD ATLAS / 01</span><span>18.89° N &nbsp; 73.10° E</span></div>
+      <h1 data-i18n="heroTitle">Karnala Bird Sanctuary Field Atlas</h1>
+      <p class="landing-lead" data-i18n="heroDesc">A field record from the foothills of Karnala Fort. Explore 24 survey plots, 258 measured trees, and 36 species alongside canopy structure and microclimate observations.</p>
       <div class="landing-cta">
-        <a class="btn btn-laterite" href="#atlas" data-i18n="ctaExplore">Explore Interactive Atlas ↓</a>
-        <a class="btn btn-ghost-light" href="#atlas" onclick="openRawTab()" data-i18n="ctaRaw">📂 Inspect Raw Dataset</a>
+        <a class="btn btn-laterite" href="#atlas" data-i18n="ctaExplore">Explore the atlas</a>
       </div>
     </div>
-    <!-- Custom Sahyadri Basalt Ridges & Karnala Fort (Pandu's Tower) Silhouette -->
-    <svg class="sahyadri-svg" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,155 L140,120 L290,140 L470,90 L610,125 L730,78 L758,76 L764,34 L778,24 L792,34 L798,76 L830,82 L980,125 L1180,95 L1330,130 L1440,110 L1440,200 L0,200 Z" fill="#132a1e" opacity="0.55"/>
-      <path d="M0,175 L190,142 L380,162 L560,126 L710,148 L756,112 L764,56 L778,48 L792,56 L798,114 L870,138 L1060,152 L1260,128 L1440,158 L1440,200 L0,200 Z" fill="#0f2017" opacity="0.82"/>
-      <path d="M0,188 Q360,168 720,186 T1440,182 L1440,200 L0,200 Z" fill="#faf8f3"/>
+    <!-- Layered Karnala landscape; individual groups are animated with GSAP. -->
+    <svg class="sahyadri-svg" viewBox="0 0 1440 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g class="ridge-contours">
+        <path d="M10 115 Q205 72 394 105 T760 91 T1124 96 T1430 73" />
+        <path d="M10 133 Q205 90 394 123 T760 109 T1124 114 T1430 91" />
+      </g>
+      <path class="ridge-back" d="M0 153 L120 116 L252 137 L392 101 L515 130 L645 92 L725 113 L830 83 L963 133 L1110 100 L1268 130 L1440 91 L1440 250 L0 250 Z" />
+      <g class="fort-mark">
+        <path class="fort-base" d="M708 164 L728 126 L748 118 L752 76 L762 70 L762 53 L776 44 L790 53 L790 70 L800 76 L804 118 L829 129 L848 164 Z" />
+        <path class="fort-light" d="M762 70 L762 53 L776 44 L790 53 L790 70 M753 83 L776 75 L799 83" />
+        <path class="fort-door" d="M767 135 L767 109 Q776 98 785 109 L785 135" />
+        <path class="fort-flag" d="M776 44 L776 17 M776 19 Q790 14 806 20 L795 29 Q785 24 776 29" />
+      </g>
+      <path class="ridge-mid" d="M0 189 L132 151 L265 168 L404 144 L555 171 L698 133 L764 153 L855 131 L998 171 L1147 145 L1306 168 L1440 141 L1440 250 L0 250 Z" />
+      <g class="ridge-lines">
+        <path d="M0 201 Q182 163 344 193 T688 184 T1031 192 T1440 173" />
+        <path d="M0 218 Q190 185 357 210 T706 202 T1050 212 T1440 196" />
+      </g>
+      <path class="ridge-front" d="M0 225 L156 194 L317 216 L492 185 L645 207 L769 184 L934 213 L1103 189 L1275 214 L1440 183 L1440 250 L0 250 Z" />
+      <g class="ridge-birds">
+        <path d="M277 90 q11 -10 22 0 q11 -10 22 0" />
+        <path d="M331 71 q8 -7 16 0 q8 -7 16 0" />
+        <path d="M1082 62 q12 -11 24 0 q12 -11 24 0" />
+      </g>
+      <path class="ridge-ground" d="M0 242 Q336 227 720 239 T1440 234 L1440 250 L0 250 Z" />
     </svg>
   </section>
 
-  <!-- KONKAN / RAIGAD HERITAGE STRIP -->
-  <section class="heritage-strip">
-    <div class="heritage-card">
-      <h3 data-i18n="h1Title">🏯 Karnala Fort &amp; Raigad Heritage</h3>
-      <p data-i18n="h1Desc">Crowned by the iconic 125-ft basalt monolith Pandu's Tower (पांडूचा बुरूज), Karnala guarded the historic Konkan–Bor Pass trade route under Chhatrapati Shivaji Maharaj and forms Maharashtra's first bird sanctuary (1968).</p>
-    </div>
-    <div class="heritage-card">
-      <h3 data-i18n="h2Title">🌿 Western Ghats Moist Deciduous Flora</h3>
-      <p data-i18n="h2Desc">Dominated by Saag (साग), veteran Amba (आंबा), Ain (ऐन), Humb (हुंब), Dhaman (धामण), and Kadam (कदंब), this Sahyadri foothill canopy shelters 150+ resident and migratory bird species.</p>
-    </div>
-    <div class="heritage-card">
-      <h3 data-i18n="h3Title">🧭 24-Quadrat Field Protocol (Groups 1–4)</h3>
-      <p data-i18n="h3Desc">Combines standardized WGS84 GPS quadrat mapping, DBH and height enumeration, sanctuary-level IVI phytosociology, WBGT heat-stress monitoring, and FLIR thermal imagery.</p>
+  <!-- SITE CONTEXT -->
+  <section class="site-context">
+    <div class="site-context-inner">
+      <div class="context-rail">
+        <svg class="context-marker" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="11"/><path d="M32 2v14M32 48v14M2 32h14M48 32h14M27 37l4-14 6 4-10 10Z"/></svg>
+        <h2 class="site-context-label" data-i18n="contextHeading">Site context</h2>
+      </div>
+      <dl class="site-context-list">
+        <div>
+          <dt data-i18n="h1Title">Karnala Fort &amp; Raigad heritage</dt>
+          <dd data-i18n="h1Desc">Crowned by the iconic 125-ft basalt monolith Pandu's Tower (पांडूचा बुरूज), Karnala guarded the historic Konkan–Bor Pass trade route under Chhatrapati Shivaji Maharaj and forms Maharashtra's first bird sanctuary (1968).</dd>
+        </div>
+        <div>
+          <dt data-i18n="h2Title">Western Ghats moist deciduous flora</dt>
+          <dd data-i18n="h2Desc">Dominated by Saag (साग), veteran Amba (आंबा), Ain (ऐन), Humb (हुंब), Dhaman (धामण), and Kadam (कदंब), this Sahyadri foothill canopy shelters 150+ resident and migratory bird species.</dd>
+        </div>
+        <div>
+          <dt data-i18n="h3Title">24-quadrat field protocol (Groups 1–4)</dt>
+          <dd data-i18n="h3Desc">Combines standardized WGS84 GPS quadrat mapping, DBH and height enumeration, sanctuary-level IVI phytosociology, WBGT heat-stress monitoring, and FLIR thermal imagery.</dd>
+        </div>
+      </dl>
     </div>
   </section>
 
@@ -76,12 +114,12 @@
     <section class="kpi-grid" id="kpiGrid"></section>
 
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="overview" data-i18n="tabOverview">🗺️ GIS Map &amp; Overview</button>
-      <button class="tab-btn" data-tab="structure" data-i18n="tabStructure">🌳 Stand Structure</button>
-      <button class="tab-btn" data-tab="ivi" data-i18n="tabIvi">🌿 Phytosociology &amp; IVI</button>
-      <button class="tab-btn" data-tab="climate" data-i18n="tabClimate">🌡️ Microclimate &amp; Correlations</button>
-      <button class="tab-btn" data-tab="inventory" data-i18n="tabInventory">📋 Tree Inventory (258)</button>
-      <button class="tab-btn" data-tab="rawdata" data-i18n="tabRaw">📂 Raw Dataset Viewer</button>
+      <button class="tab-btn active" data-tab="overview" data-i18n="tabOverview">GIS map &amp; overview</button>
+      <button class="tab-btn" data-tab="structure" data-i18n="tabStructure">Stand structure</button>
+      <button class="tab-btn" data-tab="ivi" data-i18n="tabIvi">Phytosociology &amp; IVI</button>
+      <button class="tab-btn" data-tab="climate" data-i18n="tabClimate">Microclimate &amp; correlations</button>
+      <button class="tab-btn" data-tab="inventory" data-i18n="tabInventory">Tree inventory (258)</button>
+      <button class="tab-btn" data-tab="rawdata" data-i18n="tabRaw">Raw dataset viewer</button>
     </nav>
 
     <!-- TAB 1: OVERVIEW & GIS -->
@@ -90,7 +128,7 @@
         <div class="card">
           <h2 data-i18n="mapHeading">Consolidated Quadrat Spatial Distribution (All 24 Quadrats)</h2>
           <p class="card-sub" data-i18n="mapSub">Switch between Satellite Imagery, Topographic Terrain, and Street layers. Click any quadrat pin to inspect local stand structure and microclimate.</p>
-          <div id="map"></div>
+          <div id="map" data-lenis-prevent></div>
           <div class="chips" id="groupFilterChips"></div>
           <div class="chips" id="quadratChips"></div>
         </div>
@@ -226,7 +264,7 @@
             <option value="3">Group 3 (55 trees)</option>
             <option value="4">Group 4 (73 trees)</option>
           </select>
-          <button class="btn btn-primary" onclick="exportFilteredCSV()" data-i18n="exportCsv">⬇️ Export Filtered CSV</button>
+          <button class="btn btn-primary" onclick="exportFilteredCSV()" data-i18n="exportCsv">Export filtered CSV</button>
         </div>
         <div class="table-wrap">
           <table id="treeTable">
@@ -257,10 +295,10 @@
           <label for="rawSheetSelect" style="font-weight:600" data-i18n="rawSheetLabel">Sheet:</label>
           <select id="rawSheetSelect"></select>
           <input type="text" id="rawSearch" placeholder="Filter rows in current sheet..." />
-          <button class="btn" onclick="downloadActiveSheetCSV()" data-i18n="convertCsv">🔄 Convert Sheet to CSV</button>
-          <a class="btn btn-primary" href="downloads/Karnala_Combined_Data.xlsx" download data-i18n="dlRawBtn">⬇️ Download Raw .xlsx</a>
+          <button class="btn" onclick="downloadActiveSheetCSV()" data-i18n="convertCsv">Convert sheet to CSV</button>
+          <a class="btn btn-primary" href="downloads/Karnala_Combined_Data.xlsx" download data-i18n="dlRawBtn">Download raw .xlsx</a>
         </div>
-        <div id="rawStatus" style="font-size:13px;color:var(--muted);margin-bottom:10px"></div>
+        <div id="rawStatus" style="color:var(--muted);margin-bottom:10px"></div>
         <div class="table-wrap">
           <table id="rawTable"><thead></thead><tbody></tbody></table>
         </div>
@@ -275,6 +313,6 @@
 
   <script src="data.js"></script>
   <script src="raw_sheets.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

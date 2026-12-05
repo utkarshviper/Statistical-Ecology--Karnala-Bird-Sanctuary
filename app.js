@@ -1,6 +1,6 @@
 const D = window.KARNALA_DATA;
 const Q = D.quadrats, S = D.species, T = D.trees, P = D.pooled, C = D.correlations;
-const GC = { 1: '#1b4332', 2: '#2563b8', 3: '#d97706', 4: '#c0364b' };
+const GC = { 1: '#28553d', 2: '#416b79', 3: '#b77736', 4: '#9d5355' };
 
 let lang = 'en';
 let selectedQ = null;
@@ -8,6 +8,7 @@ let selectedGroup = 0;
 let activeMetric = 'den';
 let activeCorr = 0;
 const charts = {};
+let lenis = null;
 
 const MARATHI_SPECIES = {
   'Tectona grandis': 'साग (Saag)',
@@ -40,53 +41,54 @@ const I18N = {
   en: {
     brandTitle: 'Karnala Bird Sanctuary',
     brandSub: 'Raigad, Maharashtra · Sahyadri Ecological Atlas',
-    dlRaw: '📊 Raw Dataset (.xlsx)',
-    dlReportSoon: '📄 Report (Coming Soon)',
-    tabRaw: '📂 Raw Dataset Viewer',
+    contextHeading: 'Site context',
+    dlRaw: 'Raw dataset (.xlsx)',
+    dlReportSoon: 'Report (coming soon)',
+    tabRaw: 'Raw dataset viewer',
     rawHeading: 'Raw Combined Dataset Viewer & CSV Converter',
     rawSub: 'Inspect every sheet of the original Karnala_Combined_Data.xlsx directly in your browser, convert any sheet to CSV, or download the raw Excel workbook.',
     rawSheetLabel: 'Sheet:',
-    convertCsv: '🔄 Convert Sheet to CSV',
-    dlRawBtn: '⬇️ Download Raw .xlsx',
-    heroBadge: '📍 Panvel, Raigad District, Maharashtra · Sahyadri Western Ghats (12.11 km²)',
-    heroTitle: 'Karnala Bird Sanctuary: Sahyadri Forest & Microclimate Atlas',
-    heroDesc: "At the foothills of the historic Karnala Fort (Pandu's Tower) in Raigad's Konkan belt, this consolidated field study synthesizes 24 quadrats (0.24 ha), 258 trees, and 36 native Western Ghats species surveyed by BS in Analytics & Sustainability Studies (2024–28), TISS Mumbai.",
-    ctaExplore: 'Explore Interactive Atlas ↓',
-    ctaRaw: '📂 Inspect Raw Dataset',
-    h1Title: '🏯 Karnala Fort & Raigad Heritage',
-    h1Desc: "Crowned by the iconic 125-ft basalt monolith Pandu's Tower (पांडूचा बुरूज), Karnala guarded the historic Konkan–Bor Pass trade route under Chhatrapati Shivaji Maharaj and forms Maharashtra's first bird sanctuary (1968).",
-    h2Title: '🌿 Western Ghats Moist Deciduous Flora',
-    h2Desc: 'Dominated by Saag (साग), veteran Amba (आंबा), Ain (ऐन), Humb (हुंब), Dhaman (धामण), and Kadam (कदंब), this Sahyadri foothill canopy shelters 150+ resident and migratory bird species.',
-    h3Title: '🧭 24-Quadrat Field Protocol (Groups 1–4)',
-    h3Desc: 'Combines standardized WGS84 GPS quadrat mapping, DBH and height enumeration, sanctuary-level IVI phytosociology, WBGT heat-stress monitoring, and FLIR thermal imagery.',
-    tabOverview: '🗺️ GIS Map & Overview',
-    tabStructure: '🌳 Stand Structure',
-    tabIvi: '🌿 Phytosociology & IVI',
-    tabClimate: '🌡️ Microclimate & Correlations',
-    tabInventory: '📋 Tree Inventory (258)',
-    mapHeading: 'Consolidated Quadrat Spatial Distribution (All 24 Quadrats)',
-    mapSub: 'Switch between Satellite Imagery, Topographic Terrain, and Street layers. Click any quadrat pin to inspect local stand structure and microclimate.',
-    compareHeading: 'Quadrat-Wise Comparison Across All 24 Plots',
-    compareSub: 'Select any vegetation, diversity, or microclimatic variable to compare across Groups 1–4.',
+    convertCsv: 'Convert sheet to CSV',
+    dlRawBtn: 'Download raw .xlsx',
+    heroBadge: 'Panvel, Raigad District, Maharashtra · Sahyadri Western Ghats (12.11 km²)',
+    heroTitle: 'Karnala Bird Sanctuary Field Atlas',
+    heroDesc: 'A field record from the foothills of Karnala Fort. Explore 24 survey plots, 258 measured trees, and 36 species alongside canopy structure and microclimate observations.',
+    ctaExplore: 'Explore the atlas',
+    ctaRaw: 'Inspect raw dataset',
+    h1Title: 'A forest below the fort',
+    h1Desc: "Karnala lies beneath Pandu's Tower on a historic Konkan trade route. It became Maharashtra's first bird sanctuary in 1968.",
+    h2Title: 'The Western Ghats canopy',
+    h2Desc: 'Teak, mango, ain, humb, dhaman, and kadam shape a moist deciduous forest that shelters resident and migratory birds.',
+    h3Title: 'How the survey was made',
+    h3Desc: 'Four teams measured trees in 24 plots, mapped each plot with GPS, and recorded heat and surface temperatures.',
+    tabOverview: 'GIS map & overview',
+    tabStructure: 'Stand structure',
+    tabIvi: 'Phytosociology & IVI',
+    tabClimate: 'Microclimate & correlations',
+    tabInventory: 'Tree inventory (258)',
+    mapHeading: 'Where the 24 plots were measured',
+    mapSub: 'Switch map layers or select a plot to see its trees, diversity, and temperature.',
+    compareHeading: 'Compare the 24 plots',
+    compareSub: 'Choose a measure to see how the four groups differ.',
     compareLabel: 'Compare by:',
-    dbhHeading: 'DBH Class Distribution (cm)',
-    dbhSub: 'Diameter distribution across all 258 enumerated trees.',
-    heightHeading: 'Tree Height Stratification (m)',
-    heightSub: 'Vertical canopy profile across the sanctuary.',
+    dbhHeading: 'Tree diameter (cm)',
+    dbhSub: 'How the 258 measured trees are spread across diameter classes.',
+    heightHeading: 'Tree height (m)',
+    heightSub: 'The vertical structure of the surveyed canopy.',
     iviHeading: 'Top 15 Species by Sanctuary-Level IVI',
     iviSub: 'Stacked Importance Value Index (Relative Density + Relative Frequency + Relative Dominance).',
     countHeading: 'Top 15 Species by Stem Abundance (N)',
     countSub: 'Pooled individual counts across all 24 quadrats.',
     iviTableHeading: 'Consolidated Sanctuary-Level Phytosociological Table (36 Species)',
-    climateHeading: 'Quadrat-Wise Air Temp, WBGT & FLIR Surface Temperature',
-    climateSub: 'Microclimatic thermal profile across Groups 1–4.',
+    climateHeading: 'Air, heat stress, and surface temperature',
+    climateSub: 'Temperature readings across all 24 plots.',
     corrHeading: 'Vegetation–Microclimate Relationship Explorer',
     corrLabel: 'Relationship:',
     corrTableHeading: 'Pearson (r) & Spearman (ρ) Summary',
     corrTableSub: 'Quantitative correlation matrix across all n = 24 quadrats.',
     invHeading: 'Consolidated Tree Inventory (258 Individual Trees)',
     invSub: 'Search by scientific name, local Marathi name, or quadrat ID (e.g. G1-Q3, Tectona, Saag).',
-    exportCsv: '⬇️ Export Filtered CSV',
+    exportCsv: 'Export filtered CSV',
     colSci: 'Scientific Name',
     colLocal: 'Local / Marathi Name',
     colPat: 'Pattern',
@@ -115,30 +117,31 @@ const I18N = {
   mr: {
     brandTitle: 'कर्नाळा पक्षी अभयारण्य',
     brandSub: 'रायगड, महाराष्ट्र · सह्याद्री पर्यावरणीय ॲटलस',
-    dlRaw: '📊 मूळ डेटा (.xlsx)',
-    dlReportSoon: '📄 अहवाल (लवकरच)',
-    tabRaw: '📂 मूळ डेटा पहा',
+    contextHeading: 'स्थळ संदर्भ',
+    dlRaw: 'मूळ डेटा (.xlsx)',
+    dlReportSoon: 'अहवाल (लवकरच)',
+    tabRaw: 'मूळ डेटा पहा',
     rawHeading: 'मूळ एकत्रित डेटा संच (Excel Viewer आणि CSV रूपांतरण)',
     rawSub: 'मूळ Karnala_Combined_Data.xlsx मधील सर्व शीट्स थेट ब्राउझरमध्ये पहा, कोणत्याही शीटचे CSV मध्ये रूपांतर करा किंवा मूळ Excel फाईल डाउनलोड करा.',
     rawSheetLabel: 'शीट निवडा:',
-    convertCsv: '🔄 CSV मध्ये रूपांतरित करा',
-    dlRawBtn: '⬇️ मूळ .xlsx डाउनलोड करा',
-    heroBadge: '📍 पनवेल, जिल्हा रायगड, महाराष्ट्र · सह्याद्री पश्चिम घाट (१२.११ चौ. किमी)',
-    heroTitle: 'कर्नाळा पक्षी अभयारण्य: सह्याद्री वन आणि सूक्ष्महवामान ॲटलस',
-    heroDesc: 'रायगड जिल्ह्यातील ऐतिहासिक कर्नाळा किल्ल्याच्या (पांडूचा बुरूज) पायथ्याशी वसलेल्या कोकण पट्ट्यातील २४ चौरस (०.२४ हेक्टर), २५८ वृक्ष आणि ३६ पश्चिम घाट प्रजातींचे टाटा सामाजिक विज्ञान संस्था (TISS), मुंबई यांनी केलेले एकत्रित पर्यावरणीय सर्वेक्षण.',
-    ctaExplore: 'पर्यावरणीय ॲटलस पहा ↓',
-    ctaRaw: '📂 मूळ डेटा संच पहा',
-    h1Title: '🏯 कर्नाळा किल्ला आणि रायगडचा वारसा',
+    convertCsv: 'CSV मध्ये रूपांतरित करा',
+    dlRawBtn: 'मूळ .xlsx डाउनलोड करा',
+    heroBadge: 'पनवेल, जिल्हा रायगड, महाराष्ट्र · सह्याद्री पश्चिम घाट (१२.११ चौ. किमी)',
+    heroTitle: 'कर्नाळा पक्षी अभयारण्य: वन क्षेत्रीय ॲटलस',
+    heroDesc: 'कर्नाळा किल्ल्याच्या पायथ्याशी केलेल्या क्षेत्रीय अभ्यासाची नोंद. २४ नमुना क्षेत्रे, २५८ मोजलेली झाडे आणि ३६ प्रजातींसह वनरचना व सूक्ष्महवामान पाहा.',
+    ctaExplore: 'पर्यावरणीय ॲटलस पहा',
+    ctaRaw: 'मूळ डेटा संच पहा',
+    h1Title: 'कर्नाळा किल्ला आणि रायगडचा वारसा',
     h1Desc: '१२५ फूट उंच पांडूचा बुरूज (बेसॉल्ट सुळका) असलेला कर्नाळा किल्ला छत्रपती शिवाजी महाराजांच्या काळात कोकण–बोरघाट मार्गाचे रक्षण करत होता; १९६८ मध्ये हे महाराष्ट्राचे पहिले पक्षी अभयारण्य घोषित झाले.',
-    h2Title: '🌿 पश्चिम घाटातील पानझडी वनसंपदा',
+    h2Title: 'पश्चिम घाटातील पानझडी वनसंपदा',
     h2Desc: 'साग, जुने आंबा वृक्ष, ऐन, हुंब, धामण आणि कदंब यांनी समृद्ध असलेले हे सह्याद्रीचे जंगल १५० हून अधिक स्थानिक व स्थलांतरित पक्ष्यांचे आश्रयस्थान आहे.',
-    h3Title: '🧭 २४-चौरस क्षेत्रीय सर्वेक्षण (गट १ ते ४)',
+    h3Title: '२४-चौरस क्षेत्रीय सर्वेक्षण (गट १ ते ४)',
     h3Desc: 'WGS84 GPS नकाशा, वृक्षांचा व्यास (DBH) व उंची मोजमाप, IVI वनस्पती समाजशास्त्र, WBGT उष्णता निर्देशांक आणि FLIR थर्मल इमेजरी यांचा एकत्रित अभ्यास.',
-    tabOverview: '🗺️ नकाशा आणि आढावा',
-    tabStructure: '🌳 वृक्ष रचना',
-    tabIvi: '🌿 वनस्पती समाजशास्त्र (IVI)',
-    tabClimate: '🌡️ सूक्ष्महवामान आणि सहसंबंध',
-    tabInventory: '📋 वृक्ष यादी (२५८)',
+    tabOverview: 'नकाशा आणि आढावा',
+    tabStructure: 'वृक्ष रचना',
+    tabIvi: 'वनस्पती समाजशास्त्र (IVI)',
+    tabClimate: 'सूक्ष्महवामान आणि सहसंबंध',
+    tabInventory: 'वृक्ष यादी (२५८)',
     mapHeading: 'एकत्रित २४ चौरसांचे भौगोलिक वितरण (GIS नकाशा)',
     mapSub: 'उपग्रह (Satellite), भूप्रदेश (Topo) आणि रस्ता नकाशा यामध्ये बदला. स्थानिक वृक्ष रचना व तापमान पाहण्यासाठी कोणत्याही बिंदूवर क्लिक करा.',
     compareHeading: 'सर्व २४ चौरसांची तुलनात्मक पाहणी',
@@ -161,7 +164,7 @@ const I18N = {
     corrTableSub: 'सर्व n = २४ चौरसांमधील सांख्यिकीय सहसंबंध.',
     invHeading: 'एकत्रित वृक्ष यादी (२५८ वृक्ष)',
     invSub: 'शास्त्रीय नाव, मराठी नाव किंवा चौरस क्रमांक शोधा (उदा. G1-Q3, साग, आंबा).',
-    exportCsv: '⬇️ CSV डाउनलोड करा',
+    exportCsv: 'CSV डाउनलोड करा',
     colSci: 'शास्त्रीय नाव',
     colLocal: 'स्थानिक / मराठी नाव',
     colPat: 'वितरण पद्धत',
@@ -207,7 +210,7 @@ const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/servic
 const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { attribution: '© OpenTopoMap (CC-BY-SA)', maxZoom: 17 });
 const osmDeLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors', maxZoom: 18 });
 const esriTopo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri World Topo', maxZoom: 19 });
-L.control.layers({ '🛰️ Satellite Imagery': satLayer, '⛰️ OpenTopoMap (Sahyadri)': topoLayer, '🗺️ OpenStreetMap (OSM)': osmDeLayer, '🌿 Esri Topographic': esriTopo }).addTo(map);
+L.control.layers({ 'Satellite imagery': satLayer, 'OpenTopoMap (Sahyadri)': topoLayer, 'OpenStreetMap (OSM)': osmDeLayer, 'Esri topographic': esriTopo }).addTo(map);
 
 const markers = {};
 const bounds = [];
@@ -235,14 +238,16 @@ function setLang(l) {
     if (dict[k]) el.textContent = dict[k];
   });
   renderAll();
+  if (window.ScrollTrigger) ScrollTrigger.refresh();
 }
 
 function toggleTheme() {
   const root = document.documentElement;
   const isDark = root.getAttribute('data-theme') === 'dark';
   root.setAttribute('data-theme', isDark ? 'light' : 'dark');
-  document.getElementById('themeBtn').textContent = isDark ? '🌙 Dark' : '☀️ Light';
+  document.getElementById('themeBtn').textContent = isDark ? 'Dark' : 'Light';
   renderAll();
+  if (window.ScrollTrigger) ScrollTrigger.refresh();
 }
 
 // Tabs
@@ -254,20 +259,113 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
     if (btn.dataset.tab === 'overview') setTimeout(() => map.invalidateSize(), 120);
     renderAll();
+    if (lenis) lenis.resize();
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+    animatePanel(document.getElementById('tab-' + btn.dataset.tab));
   });
 });
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function initSmoothScroll() {
+  if (!window.Lenis) return;
+  document.querySelectorAll('.table-wrap').forEach(el => el.setAttribute('data-lenis-prevent', ''));
+  lenis = new Lenis({
+    duration: 1.05,
+    anchors: { offset: -96 },
+    autoRaf: !window.gsap
+  });
+  if (window.gsap) {
+    if (window.ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(time => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+}
+
+function startAtlas() {
+  const loading = document.getElementById('loadingScreen');
+  const finish = () => { loading?.remove(); initMotion(); };
+  if (!loading || !window.gsap || reducedMotion.matches) { finish(); return; }
+  gsap.timeline({ onComplete: finish })
+    .to('.loading-progress', { scaleX: 1, duration: .7, ease: 'power2.inOut' })
+    .to(loading, { yPercent: -100, duration: .55, ease: 'power3.inOut' }, '+=.12');
+}
+
+function animatePanel(panel) {
+  if (!window.gsap || reducedMotion.matches) return;
+  const cards = panel.querySelectorAll('.card');
+  gsap.killTweensOf(cards);
+  gsap.fromTo(cards,
+    { opacity: .65, y: 20 },
+    { opacity: 1, y: 0, duration: .58, ease: 'power3.out', stagger: .085, clearProps: 'all' }
+  );
+}
+
+function initMotion() {
+  if (!window.gsap || reducedMotion.matches) return;
+  if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  gsap.timeline({ defaults: { ease: 'power3.out' } })
+    .from('.landing-index', { y: 12, duration: .55 })
+    .from('.landing-hero h1', { y: 32, duration: .9 }, '-=.22')
+    .from('.landing-lead', { y: 18, duration: .68 }, '-=.52')
+    .from('.landing-cta', { y: 14, duration: .55 }, '-=.38')
+    .from('.sahyadri-svg', { y: 24, duration: .9 }, '-=.9')
+    .from('.ridge-back', { y: 24, duration: 1 }, '-=.8')
+    .from('.ridge-mid', { y: 26, duration: .9 }, '-=.8')
+    .from('.ridge-front', { y: 30, duration: .8 }, '-=.7')
+    .from('.fort-mark', { y: 34, duration: .9 }, '-=.6')
+    .from('.ridge-birds path', { x: -20, duration: .6, stagger: .16 }, '-=.3');
+
+  gsap.to('.ridge-birds', { x: 12, y: -4, duration: 5, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+
+  if (!window.ScrollTrigger) return;
+  gsap.from('.site-context-list > div', {
+    scrollTrigger: { trigger: '.site-context', start: 'top 82%', once: true },
+    y: 24, duration: .65, stagger: .12, ease: 'power3.out', clearProps: 'all'
+  });
+  gsap.from('.context-marker', {
+    scrollTrigger: { trigger: '.site-context', start: 'top 82%', once: true },
+    rotation: -90, scale: .7, duration: 1, ease: 'power3.out'
+  });
+  gsap.from('.kpi-card', {
+    scrollTrigger: { trigger: '#kpiGrid', start: 'top 84%', once: true },
+    y: 28, duration: .65, stagger: .075, ease: 'power3.out', clearProps: 'all'
+  });
+  gsap.from('.kpi-icon', {
+    scrollTrigger: { trigger: '#kpiGrid', start: 'top 84%', once: true },
+    scale: .4, rotation: -18, duration: .7, stagger: .075, ease: 'back.out(1.4)'
+  });
+  gsap.from('#tab-overview > .grid-2 > .card', {
+    scrollTrigger: { trigger: '#tab-overview', start: 'top 82%', once: true },
+    y: 24, duration: .7, stagger: .12, ease: 'power3.out', clearProps: 'all'
+  });
+}
+
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function chartColor(group) {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  return dark ? ({ 1: '#a0c59b', 2: '#a0c4ce', 3: '#e2ae6d', 4: '#e1a2a1' })[group] : GC[group];
+}
 function mkChart(id, cfg) {
   if (charts[id]) charts[id].destroy();
   Chart.defaults.color = cssVar('--muted');
   Chart.defaults.borderColor = cssVar('--border');
+  Chart.defaults.font.size = 14;
   cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false }, cfg.options || {});
   charts[id] = new Chart(document.getElementById(id), cfg);
 }
 
 function renderKPIs() {
   const labels = I18N[lang].kpis;
+  const icons = [
+    '<rect x="5" y="5" width="12" height="12"/><rect x="23" y="5" width="12" height="12"/><rect x="5" y="23" width="12" height="12"/><rect x="23" y="23" width="12" height="12"/>',
+    '<path d="M20 35V19M14 35h12M20 5c-7 0-12 5-12 11 0 5 4 9 12 9s12-4 12-9C32 10 27 5 20 5Z"/>',
+    '<path d="M8 31C8 16 20 7 34 7c0 14-9 26-24 26M10 33c8-9 14-14 22-19"/>',
+    '<path d="M7 34V23h7v11M17 34V15h7v19M27 34V7h7v27M5 34h31"/>',
+    '<circle cx="12" cy="13" r="5"/><circle cx="28" cy="13" r="5"/><circle cx="20" cy="28" r="5"/><path d="M16 16l3 7M24 16l-3 7"/>',
+    '<path d="M17 24V9a4 4 0 0 1 8 0v15a9 9 0 1 1-8 0ZM21 16v14M29 10h5M29 16h5"/>'
+  ];
   const items = [
     [P.quadrats, labels[0], ''],
     [P.n, labels[1], 'accent'],
@@ -276,8 +374,8 @@ function renderKPIs() {
     [`${P.shannon} · ${P.simpson}`, labels[4], 'accent'],
     [`${P.T}°C · ${P.W}°C`, labels[5], 'crimson']
   ];
-  document.getElementById('kpiGrid').innerHTML = items.map(it =>
-    `<div class="kpi-card ${it[2]}"><div class="kpi-val">${it[0]}</div><div class="kpi-label">${it[1]}</div></div>`
+  document.getElementById('kpiGrid').innerHTML = items.map((it, i) =>
+    `<div class="kpi-card ${it[2]}"><svg class="kpi-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">${icons[i]}</svg><div class="kpi-val">${it[0]}</div><div class="kpi-label">${it[1]}</div></div>`
   ).join('');
 }
 
@@ -331,9 +429,9 @@ function renderOverview() {
     const den = (gq.reduce((a,b)=>a+b.den,0)/gq.length).toFixed(0);
     const sh = (gq.reduce((a,b)=>a+b.shannon,0)/gq.length).toFixed(2);
     const air = (gq.reduce((a,b)=>a+b.T,0)/gq.length).toFixed(1);
-    return `<div class="card" style="border-top:4px solid ${GC[g]};margin-bottom:0">
+    return `<div class="card group-card" style="border-top:4px solid ${GC[g]};margin-bottom:0">
       <h3 style="margin-bottom:6px">Group ${g} (${gq.length} Q · ${gt.length} ${lang==='mr'?'वृक्ष':'trees'})</h3>
-      <div style="font-size:13px;color:var(--muted)">Den: <b>${den}/ha</b> · H': <b>${sh}</b> · Air: <b>${air}°C</b></div>
+      <div class="group-card-meta">${lang==='mr'?'घनता':'Density'}: <b>${den}/ha</b> · H': <b>${sh}</b> · ${lang==='mr'?'हवा':'Air'}: <b>${air}°C</b></div>
     </div>`;
   }).join('');
 }
@@ -354,7 +452,7 @@ function renderStructure() {
     type: 'bar',
     data: {
       labels: Q.map(q => q.QID),
-      datasets: [{ label: lang==='mr'?mDef[2]:mDef[1], data: Q.map(q => q[activeMetric]), backgroundColor: Q.map(q => GC[q.Group]), borderRadius: 4 }]
+      datasets: [{ label: lang==='mr'?mDef[2]:mDef[1], data: Q.map(q => q[activeMetric]), backgroundColor: Q.map(q => chartColor(q.Group)), borderRadius: 0 }]
     },
     options: { plugins: { legend: { display: false } } }
   });
@@ -363,14 +461,14 @@ function renderStructure() {
   const bin = (arr, edges) => { const r = Array(edges.length+1).fill(0); arr.forEach(x => { const i = edges.findIndex(e => x < e); r[i<0?edges.length:i]++; }); return r; };
   mkChart('chartDBH', {
     type: 'bar',
-    data: { labels: ['<10','10–20','20–30','30–40','40–50','50+'], datasets: [{ data: bin(T.map(t=>t.DBH),[10,20,30,40,50]), backgroundColor: '#2d6a4f', borderRadius: 5 }] },
+    data: { labels: ['<10','10–20','20–30','30–40','40–50','50+'], datasets: [{ data: bin(T.map(t=>t.DBH),[10,20,30,40,50]), backgroundColor: chartColor(1), borderRadius: 0 }] },
     options: { plugins: { legend: { display: false } } }
   });
   document.getElementById('dbhNote').innerHTML = I18N[lang].dbhNote;
 
   mkChart('chartHeight', {
     type: 'bar',
-    data: { labels: ['<5','5–10','10–15','15–20','20+'], datasets: [{ data: bin(T.filter(t=>t.Height).map(t=>t.Height),[5,10,15,20]), backgroundColor: '#2563b8', borderRadius: 5 }] },
+    data: { labels: ['<5','5–10','10–15','15–20','20+'], datasets: [{ data: bin(T.filter(t=>t.Height).map(t=>t.Height),[5,10,15,20]), backgroundColor: chartColor(2), borderRadius: 0 }] },
     options: { plugins: { legend: { display: false } } }
   });
   document.getElementById('heightNote').innerHTML = I18N[lang].heightNote;
@@ -383,9 +481,9 @@ function renderIVI() {
     data: {
       labels: top15.map(s => s.sci),
       datasets: [
-        { label: 'RD (%)', data: top15.map(s=>s.rd), backgroundColor: '#1b4332' },
-        { label: 'RF (%)', data: top15.map(s=>s.rf), backgroundColor: '#2563b8' },
-        { label: 'RDo (%)', data: top15.map(s=>s.rdo), backgroundColor: '#d97706' }
+        { label: 'RD (%)', data: top15.map(s=>s.rd), backgroundColor: chartColor(1) },
+        { label: 'RF (%)', data: top15.map(s=>s.rf), backgroundColor: chartColor(2) },
+        { label: 'RDo (%)', data: top15.map(s=>s.rdo), backgroundColor: chartColor(3) }
       ]
     },
     options: { indexAxis: 'y', scales: { x: { stacked: true }, y: { stacked: true } } }
@@ -394,7 +492,7 @@ function renderIVI() {
   const topN = [...S].sort((a,b)=>b.n-a.n).slice(0, 15);
   mkChart('chartCount', {
     type: 'bar',
-    data: { labels: topN.map(s => s.sci), datasets: [{ label: 'N', data: topN.map(s=>s.n), backgroundColor: '#2563b8', borderRadius: 4 }] },
+    data: { labels: topN.map(s => s.sci), datasets: [{ label: 'N', data: topN.map(s=>s.n), backgroundColor: chartColor(2), borderRadius: 0 }] },
     options: { indexAxis: 'y', plugins: { legend: { display: false } } }
   });
 
@@ -416,9 +514,9 @@ function renderClimate() {
     data: {
       labels: Q.map(q => q.QID),
       datasets: [
-        { label: lang==='mr'?'हवेचे तापमान (°C)':'Air Temp (°C)', data: Q.map(q=>q.T), borderColor: '#c0364b', tension: 0.25, borderWidth: 2.5 },
-        { label: 'WBGT (°C)', data: Q.map(q=>q.W), borderColor: '#2563b8', tension: 0.25, borderWidth: 2.5 },
-        { label: lang==='mr'?'भूपृष्ठ तापमान (°C)':'Surface Central (°C)', data: Q.map(q=>q.sf), borderColor: '#d97706', tension: 0.25, borderWidth: 2.5 }
+        { label: lang==='mr'?'हवेचे तापमान (°C)':'Air temperature (°C)', data: Q.map(q=>q.T), borderColor: chartColor(4), tension: 0.25, borderWidth: 2.5 },
+        { label: 'WBGT (°C)', data: Q.map(q=>q.W), borderColor: chartColor(2), tension: 0.25, borderWidth: 2.5 },
+        { label: lang==='mr'?'भूपृष्ठ तापमान (°C)':'Surface temperature (°C)', data: Q.map(q=>q.sf), borderColor: chartColor(3), tension: 0.25, borderWidth: 2.5 }
       ]
     }
   });
@@ -441,8 +539,8 @@ function renderClimate() {
     type: 'scatter',
     data: {
       datasets: [
-        { label: 'Quadrats (n=24)', data: pts, backgroundColor: '#1b4332', pointRadius: 6 },
-        { label: 'Trendline', type: 'line', data: [{x:minX, y:slope*minX+intercept}, {x:maxX, y:slope*maxX+intercept}], borderColor: '#c0364b', borderDash: [6,4], pointRadius: 0, borderWidth: 2 }
+        { label: 'Quadrats (n=24)', data: pts, backgroundColor: chartColor(1), pointRadius: 6 },
+        { label: 'Trendline', type: 'line', data: [{x:minX, y:slope*minX+intercept}, {x:maxX, y:slope*maxX+intercept}], borderColor: chartColor(4), borderDash: [6,4], pointRadius: 0, borderWidth: 2 }
       ]
     },
     options: { scales: { x: { title: { display: true, text: cr.veg } }, y: { title: { display: true, text: cr.clim } } } }
@@ -553,4 +651,6 @@ function renderAll() {
   renderInventory();
 }
 
-renderAll();
+setLang('en');
+initSmoothScroll();
+startAtlas();
