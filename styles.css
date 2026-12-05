@@ -182,9 +182,11 @@ h1, h2, h3 {
 /* Konkan / Sahyadri Full-Bleed Landing Hero */
 .landing-hero {
   position: relative;
-  background: linear-gradient(165deg, #132a1e 0%, #1b4332 48%, #2b5842 82%, #9a3412 135%);
+  background:
+    linear-gradient(105deg, rgba(15, 32, 23, 0.88) 0%, rgba(27, 67, 50, 0.68) 50%, rgba(19, 42, 30, 0.35) 100%),
+    url('assets/hero_karnala.jpg') center center / cover no-repeat;
   color: #f7f3eb;
-  padding: 56px 24px 0;
+  padding: 64px 24px 0;
   overflow: hidden;
   border-bottom: 4px solid #b45309;
 }
