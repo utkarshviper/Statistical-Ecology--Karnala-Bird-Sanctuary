@@ -477,7 +477,8 @@ function initRawViewer() {
 }
 
 function renderRawSheet(sheetName) {
-  rawCurrentRows = RAW_SHEETS[sheetName] || [];
+  const raw = RAW_SHEETS[sheetName] || [];
+  rawCurrentRows = raw.map(r => Array.isArray(r) ? r : (r && Array.isArray(r.value) ? r.value : []));
   renderRawTable();
 }
 
@@ -505,7 +506,7 @@ function renderRawTable() {
 
 window.downloadActiveSheetCSV = () => {
   const name = document.getElementById('rawSheetSelect').value;
-  const rows = RAW_SHEETS[name] || [];
+  const rows = rawCurrentRows || [];
   const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));

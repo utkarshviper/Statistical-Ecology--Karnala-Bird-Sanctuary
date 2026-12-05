@@ -73,14 +73,16 @@
   </section>
 
   <main class="container" id="atlas">
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="overview" data-i18n="tabOverview">🗺️ GIS Map &amp; Overview</button>
-      <button class="tab-btn" data-tab="structure" data-i18n="tabStructure">🌳 Stand Structure</button>
-      <button class="tab-btn" data-tab="ivi" data-i18n="tabIvi">🌿 Phytosociology &amp; IVI</button>
-      <button class="tab-btn" data-tab="climate" data-i18n="tabClimate">🌡️ Microclimate &amp; Correlations</button>
-      <button class="tab-btn" data-tab="inventory" data-i18n="tabInventory">📋 Tree Inventory (258)</button>
-      <button class="tab-btn" data-tab="rawdata" data-i18n="tabRaw">📂 Raw Dataset Viewer</button>
-    </nav>
+    <div class="atlas-layout">
+      <aside class="sidebar-nav" role="tablist" aria-label="Atlas Sections">
+        <button class="tab-btn active" data-tab="overview" data-i18n="tabOverview">🗺️ GIS Map &amp; Overview</button>
+        <button class="tab-btn" data-tab="structure" data-i18n="tabStructure">🌳 Stand Structure</button>
+        <button class="tab-btn" data-tab="ivi" data-i18n="tabIvi">🌿 Phytosociology &amp; IVI</button>
+        <button class="tab-btn" data-tab="climate" data-i18n="tabClimate">🌡️ Microclimate &amp; Correlations</button>
+        <button class="tab-btn" data-tab="inventory" data-i18n="tabInventory">📋 Tree Inventory (258)</button>
+        <button class="tab-btn" data-tab="rawdata" data-i18n="tabRaw">📂 Raw Dataset Viewer</button>
+      </aside>
+      <div class="atlas-content">
 
     <!-- TAB 1: OVERVIEW & GIS -->
     <section class="tab-panel active" id="tab-overview">
@@ -262,6 +264,8 @@
         </div>
       </div>
     </section>
+      </div>
+    </div>
   </main>
 
   <div class="warli-strip" aria-hidden="true"></div>
